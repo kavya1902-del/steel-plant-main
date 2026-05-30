@@ -1,0 +1,14 @@
+node_modules
+.env
+dist
+build
+coverage
+
+# SQLite
+*.db
+*.sqlite
+*.sqlite3
+
+# misc
+.vscode
+.DS_Store

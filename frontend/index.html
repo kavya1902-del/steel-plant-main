@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartSteelOps — Industrial Intelligence Platform</title>
+  <meta name="description" content="Real-time steel plant monitoring: conveyor health, piece counting, and slag detection powered by AI automation." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- BACKGROUND GRID -->
+  <div class="bg-grid"></div>
+  <div class="scanline"></div>
+
+  <!-- SIDEBAR NAV -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="20,2 38,12 38,28 20,38 2,28 2,12" fill="none" stroke="#f59e0b" stroke-width="1.5"/>
+          <polygon points="20,10 30,16 30,24 20,30 10,24 10,16" fill="#f59e0b22" stroke="#f59e0b" stroke-width="1"/>
+          <circle cx="20" cy="20" r="4" fill="#f59e0b"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-name">SmartSteelOps</span>
+        <span class="brand-sub">Industrial AI Platform</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-tab="dashboard" id="nav-dashboard">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        <span>Dashboard</span>
+      </a>
+      <a href="#" class="nav-item" data-tab="conveyors" id="nav-conveyors">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="19" rx="9" ry="3"/><ellipse cx="12" cy="5" rx="9" ry="3"/><line x1="3" y1="5" x2="3" y2="19"/><line x1="21" y1="5" x2="21" y2="19"/></svg>
+        <span>Conveyor Monitor</span>
+        <span class="nav-badge" id="conv-alert-badge">0</span>
+      </a>
+      <a href="#" class="nav-item" data-tab="piececount" id="nav-piececount">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h18v18H3z"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+        <span>Piece Counter</span>
+        <span class="nav-badge" id="piece-alert-badge">0</span>
+      </a>
+      <a href="#" class="nav-item" data-tab="slag" id="nav-slag">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        <span>Slag Detection</span>
+        <span class="nav-badge" id="slag-alert-badge">0</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="status-dot" id="api-status-dot"></div>
+      <span id="api-status-text">Connecting...</span>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content" id="main-content">
+
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 class="page-title" id="page-title">Operations Dashboard</h1>
+        <span class="page-subtitle" id="page-subtitle">Real-time plant intelligence</span>
+      </div>
+      <div class="topbar-right">
+        <div class="clock" id="live-clock"></div>
+        <button class="btn-simulate" id="btn-simulate-all">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Simulate All
+        </button>
+        <button class="btn-theme-toggle" id="btn-theme-toggle" title="Toggle Theme">
+          <svg id="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 16px; height: 16px;">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+        <button class="btn-refresh" id="btn-refresh">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ===== DASHBOARD TAB ===== -->
+    <section class="tab-panel active" id="tab-dashboard">
+
+      <!-- KPI ROW -->
+      <div class="kpi-grid">
+        <div class="kpi-card" id="kpi-conveyors">
+          <div class="kpi-icon kpi-blue">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="19" rx="9" ry="3"/><ellipse cx="12" cy="5" rx="9" ry="3"/><line x1="3" y1="5" x2="3" y2="19"/><line x1="21" y1="5" x2="21" y2="19"/></svg>
+          </div>
+          <div class="kpi-body">
+            <div class="kpi-value" id="kpi-total-conv">—</div>
+            <div class="kpi-label">Total Conveyors</div>
+          </div>
+          <div class="kpi-sparkline">
+            <div class="kpi-sub"><span class="dot-green"></span><span id="kpi-conv-normal">—</span> Normal</div>
+            <div class="kpi-sub"><span class="dot-yellow"></span><span id="kpi-conv-warn">—</span> Warning</div>
+            <div class="kpi-sub"><span class="dot-red"></span><span id="kpi-conv-crit">—</span> Critical</div>
+          </div>
+        </div>
+
+        <div class="kpi-card" id="kpi-health">
+          <div class="kpi-icon kpi-amber">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+          </div>
+          <div class="kpi-body">
+            <div class="kpi-value" id="kpi-avg-health">—</div>
+            <div class="kpi-label">Avg Health Score</div>
+          </div>
+          <div class="kpi-sparkline">
+            <div class="health-bar-wrap"><div class="health-bar" id="health-bar-fill"></div></div>
+          </div>
+        </div>
+
+        <div class="kpi-card" id="kpi-pieces">
+          <div class="kpi-icon kpi-teal">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h18v18H3z"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+          </div>
+          <div class="kpi-body">
+            <div class="kpi-value" id="kpi-total-pieces">—</div>
+            <div class="kpi-label">Pieces Counted</div>
+          </div>
+          <div class="kpi-sparkline">
+            <div class="kpi-sub"><span id="kpi-accuracy">—</span>% Accuracy</div>
+            <div class="kpi-sub"><span id="kpi-batches">—</span> Batches</div>
+          </div>
+        </div>
+
+        <div class="kpi-card" id="kpi-slag">
+          <div class="kpi-icon kpi-orange">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          </div>
+          <div class="kpi-body">
+            <div class="kpi-value" id="kpi-slag-pct">—</div>
+            <div class="kpi-label">Avg Slag %</div>
+          </div>
+          <div class="kpi-sparkline">
+            <div class="kpi-sub"><span id="kpi-slag-events">—</span> Total Events</div>
+            <div class="kpi-sub"><span class="dot-red"></span><span id="kpi-slag-crit">—</span> Critical</div>
+          </div>
+        </div>
+
+        <div class="kpi-card kpi-alerts" id="kpi-alerts">
+          <div class="kpi-icon kpi-red">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          </div>
+          <div class="kpi-body">
+            <div class="kpi-value alert-val" id="kpi-total-alerts">—</div>
+            <div class="kpi-label">Active Alerts</div>
+          </div>
+          <div class="kpi-sparkline">
+            <div class="kpi-sub">Across all modules</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHARTS ROW -->
+      <div class="charts-row">
+        <div class="chart-card">
+          <div class="chart-header">
+            <span class="chart-title">Conveyor Health Overview</span>
+            <span class="chart-badge">Live</span>
+          </div>
+          <div class="chart-wrap"><canvas id="chart-conveyor-status"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header">
+            <span class="chart-title">Piece Count Batch Status</span>
+            <span class="chart-badge">Live</span>
+          </div>
+          <div class="chart-wrap"><canvas id="chart-piece-status"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header">
+            <span class="chart-title">Slag Event Distribution</span>
+            <span class="chart-badge">Live</span>
+          </div>
+          <div class="chart-wrap"><canvas id="chart-slag-status"></canvas></div>
+        </div>
+      </div>
+
+      <!-- ALERTS PANEL -->
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+            Active Alerts — All Modules
+          </span>
+        </div>
+        <div class="alerts-list" id="dashboard-alerts-list">
+          <div class="loading-row">Loading alerts…</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== CONVEYOR TAB ===== -->
+    <section class="tab-panel" id="tab-conveyors">
+      <div class="section-toolbar">
+        <div class="toolbar-info">
+          <span class="toolbar-count" id="conv-count-label">— conveyors</span>
+        </div>
+        <button class="btn-sim-sm" id="btn-sim-all-conv">⚡ Simulate All Conveyors</button>
+      </div>
+      <div class="conveyor-grid" id="conveyor-grid">
+        <div class="loading-row">Loading conveyors…</div>
+      </div>
+
+      <!-- Trend Chart Modal -->
+      <div class="modal-overlay" id="trend-modal" style="display:none">
+        <div class="modal-box">
+          <div class="modal-header">
+            <span class="modal-title" id="trend-modal-title">Health Trend</span>
+            <button class="modal-close" id="trend-modal-close">✕</button>
+          </div>
+          <div class="chart-wrap" style="height:260px"><canvas id="chart-trend"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== PIECE COUNT TAB ===== -->
+    <section class="tab-panel" id="tab-piececount">
+      <div class="section-toolbar">
+        <div class="toolbar-info">
+          <span class="toolbar-count" id="piece-count-label">— batches</span>
+        </div>
+        <button class="btn-sim-sm" id="btn-create-batch">+ New Batch</button>
+      </div>
+
+      <!-- Summary Strip -->
+      <div class="strip-row" id="piece-strip">
+        <div class="strip-card"><div class="strip-val" id="ps-total">—</div><div class="strip-lbl">Total Batches</div></div>
+        <div class="strip-card"><div class="strip-val" id="ps-pieces">—</div><div class="strip-lbl">Pieces Counted</div></div>
+        <div class="strip-card"><div class="strip-val" id="ps-accuracy">—%</div><div class="strip-lbl">Avg Accuracy</div></div>
+        <div class="strip-card"><div class="strip-val" id="ps-shortage">—</div><div class="strip-lbl">Shortage Batches</div></div>
+        <div class="strip-card"><div class="strip-val" id="ps-excess">—</div><div class="strip-lbl">Excess Batches</div></div>
+        <div class="strip-card"><div class="strip-val alert-val" id="ps-alerts">—</div><div class="strip-lbl">Active Alerts</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">Batch Registry</span></div>
+        <div class="table-wrap">
+          <table class="data-table" id="batch-table">
+            <thead>
+              <tr>
+                <th>Batch ID</th><th>Product</th><th>Expected</th><th>Actual</th>
+                <th>Accuracy</th><th>Status</th><th>Shift</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="batch-tbody"><tr><td colspan="8" class="loading-row">Loading batches…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Create Batch Modal -->
+      <div class="modal-overlay" id="create-batch-modal" style="display:none">
+        <div class="modal-box">
+          <div class="modal-header">
+            <span class="modal-title">Create New Batch</span>
+            <button class="modal-close" id="create-batch-close">✕</button>
+          </div>
+          <form class="modal-form" id="create-batch-form">
+            <div class="form-row">
+              <label>Batch ID *</label>
+              <input type="text" id="f-batch-id" placeholder="e.g. BATCH-2026-001" required />
+            </div>
+            <div class="form-row">
+              <label>Product Type *</label>
+              <select id="f-product-type">
+                <option>Rebar</option><option>TMT Bar</option><option>Wire Rod</option>
+                <option>Billet</option><option>Bloom</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label>Expected Count *</label>
+              <input type="number" id="f-expected" placeholder="e.g. 500" required />
+            </div>
+            <div class="form-row">
+              <label>Grade</label>
+              <input type="text" id="f-grade" placeholder="e.g. Fe500" />
+            </div>
+            <div class="form-row">
+              <label>Shift</label>
+              <select id="f-shift">
+                <option>Day</option><option>Evening</option><option>Night</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label>Operator</label>
+              <input type="text" id="f-operator" placeholder="Operator name" />
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn-primary">Create Batch</button>
+              <button type="button" class="btn-ghost" id="create-batch-cancel">Cancel</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== SLAG TAB ===== -->
+    <section class="tab-panel" id="tab-slag">
+      <div class="section-toolbar">
+        <div class="toolbar-info">
+          <span class="toolbar-count" id="slag-count-label">— events</span>
+        </div>
+      </div>
+
+      <!-- Summary Strip -->
+      <div class="strip-row">
+        <div class="strip-card"><div class="strip-val" id="ss-total">—</div><div class="strip-lbl">Total Events</div></div>
+        <div class="strip-card"><div class="strip-val" id="ss-normal">—</div><div class="strip-lbl">Normal</div></div>
+        <div class="strip-card"><div class="strip-val" id="ss-warning">—</div><div class="strip-lbl">Warning</div></div>
+        <div class="strip-card"><div class="strip-val" id="ss-detected">—</div><div class="strip-lbl">Slag Detected</div></div>
+        <div class="strip-card"><div class="strip-val alert-val" id="ss-critical">—</div><div class="strip-lbl">Critical</div></div>
+        <div class="strip-card"><div class="strip-val" id="ss-avg-pct">—%</div><div class="strip-lbl">Avg Slag %</div></div>
+      </div>
+
+      <div class="two-col">
+        <!-- Events Table -->
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">Slag Events</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Event ID</th><th>Furnace</th><th>Slag %</th><th>Status</th><th>Severity</th><th>PLC Signal</th></tr>
+              </thead>
+              <tbody id="slag-tbody"><tr><td colspan="6" class="loading-row">Loading…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- PLC Signals -->
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">Latest PLC Signals</span></div>
+          <div class="plc-list" id="plc-list">
+            <div class="loading-row">Loading signals…</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Slag Alerts -->
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">Active Slag Alerts</span></div>
+        <div class="alerts-list" id="slag-alerts-list">
+          <div class="loading-row">Loading…</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
